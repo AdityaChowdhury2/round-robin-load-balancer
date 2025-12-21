@@ -1,7 +1,7 @@
-from flask import Flask, jsonify
+from fastapi import FastAPI, HTTPException
 import requests
 
-app = Flask(__name__)
+app = FastAPI()
 
 # List of backend servers
 SERVERS = [
@@ -12,7 +12,7 @@ SERVERS = [
 
 current_index = 0
 
-@app.route('/')
+@app.get('/')
 def balance_request():
     global current_index
 
@@ -22,16 +22,20 @@ def balance_request():
 
     try:
         response = requests.get(target)
-        return jsonify({
+        return {
             "target_server": target,
             "response": response.text
-        })
+        }
     except Exception as e:
-        return jsonify({
-            "error": f"Server {target} unreachable",
-            "details": str(e)
-        }), 502
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "error": f"Server {target} unreachable",
+                "details": str(e)
+            }
+        )
 
 
 if __name__ == '__main__':
-    app.run(port=8000)
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

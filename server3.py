@@ -1,9 +1,17 @@
-from flask import Flask
-app = Flask(__name__)
+from fastapi import FastAPI, HTTPException
+app = FastAPI()
 
-@app.route('/')
+@app.get('/')
 def home():
     return "Hello from Server 3!"
+    raise HTTPException(
+        status_code=500,
+        detail={
+            "error": "Internal Server Error",
+            "details": "Something went wrong"
+        }
+    )
 
 if __name__ == '__main__':
-    app.run(port=5003)
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=5003)
